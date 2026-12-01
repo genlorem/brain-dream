@@ -184,7 +184,7 @@ def test_llm_wrappers(tmp: Path) -> None:
     hypotheses = json.loads(result.stdout)
     assert [row["id"] for row in hypotheses] == ["err-gap", "idea-links"]
     assert args_file.read_text().strip() == (
-        "-p --model claude-haiku-4-5 --no-session-persistence"
+        "-p --model claude-haiku-5-5 --no-session-persistence"
     )
     prompt = prompt_file.read_text(encoding="utf-8")
     assert "`$HOME`" in prompt and "цитата" in prompt

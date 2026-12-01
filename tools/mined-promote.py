@@ -19,7 +19,7 @@ from typing import Callable, Mapping, Sequence
 DREAMS = Path(os.environ.get("DREAM_NODE_ROOT", str(Path.home() / "brain" / "dreams")))
 DOMAINS = ("personal", "infra", "marquiz", "travelmart", "skvo", "indie", "govori")
 NODE_TYPES = ("note", "decision", "lesson")
-DEFAULT_JUDGE_CMD = ["claude-bg-remote", "--label", "dream-judge", "--model", "claude-haiku-4-5-20251001", "--no-session-persistence", "--", "{PROMPT}"]
+DEFAULT_JUDGE_CMD = ["claude-bg-remote", "--label", "dream-judge", "--model", "claude-haiku-5-5", "--no-session-persistence", "--", "{PROMPT}"]
 
 
 @dataclass(frozen=True)

@@ -45,7 +45,7 @@ PAIR_RE = re.compile(r"`(\S+)`\s*<->\s*`(\S+)`")
 APPLIED_RE = re.compile(r"-\s*\[(?:applied|x)\]\s*`(\S+)`\s*<->\s*`(\S+)`")
 REJECTED_RE = re.compile(r"-\s*\[rejected\]\s*`(\S+)`\s*<->\s*`(\S+)`")
 DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
-DEFAULT_JUDGE_CMD = ["claude-bg-remote", "--label", "dream-judge", "--model", "claude-haiku-4-5-20251001", "--no-session-persistence", "--", "{PROMPT}"]
+DEFAULT_JUDGE_CMD = ["claude-bg-remote", "--label", "dream-judge", "--model", "claude-haiku-5-5", "--no-session-persistence", "--", "{PROMPT}"]
 
 
 @dataclass(frozen=True)

@@ -76,7 +76,7 @@ then
   exit 0
 fi
 
-if ! "$CLAUDE" -p --model claude-haiku-4-5 --no-session-persistence \
+if ! "$CLAUDE" -p --model claude-haiku-5-5 --no-session-persistence \
   <"$PROMPT_FILE" >"$RAW_FILE" 2>/dev/null; then
   printf '[]\n'
   exit 0
