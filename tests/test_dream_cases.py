@@ -135,6 +135,30 @@ class NightTest(Base):
         merged = [e for e in self.events() if e["event"] == "merge"]
         self.assertEqual(merged[0]["case"], "case:2026-10-01-1")
 
+    def test_repeat_filter_shadow_marks_retold_merge(self):
+        self.write("2026-10-01")
+        self.run_night("2026-10-01", [jev_answer(), jev_answer()], [vec(0), vec(1)])
+        self.write("2026-10-02")
+        m = self.run_night("2026-10-02", [jev_answer(case="C1"), jev_answer(case="new")], [vec(0), vec(2)])
+        self.assertEqual(m["would_drop_repeat"], 1)
+        drops = [e for e in self.events() if e["event"] == "would_drop_repeat"]
+        self.assertEqual(drops[0]["case"], "case:2026-10-01-1")
+        self.assertEqual(drops[0]["insight"], "2026-10-02#1")
+        self.assertEqual(len(dc.Ledger(str(self.state)).open_cases()), 3)  # свёртка событие не ломает
+
+    def test_repeat_filter_off_and_low_cos(self):
+        self.write("2026-10-01")
+        self.run_night("2026-10-01", [jev_answer(), jev_answer()], [vec(0), vec(1)])
+        self.write("2026-10-02")
+        with mock.patch.object(dc, "T_REPEAT", 1.01):
+            m = self.run_night("2026-10-02", [jev_answer(case="C1"), jev_answer(case="new")], [vec(0), vec(2)])
+        self.assertEqual(m["merge"], 1)
+        self.assertEqual(m.get("would_drop_repeat", 0), 0)
+        self.write("2026-10-03")
+        with mock.patch.object(dc, "REPEAT_FILTER", "off"):
+            m = self.run_night("2026-10-03", [jev_answer(case="C1"), jev_answer(case="new")], [vec(0), vec(4)])
+        self.assertEqual(m.get("would_drop_repeat", 0), 0)
+
     def test_jev_failure_falls_back_to_cosine(self):
         self.write("2026-10-01")
         self.run_night("2026-10-01", [jev_answer(), jev_answer()], [vec(0), vec(1)])

@@ -46,6 +46,10 @@ T_WATCH = float(os.environ.get("DREAM_CASES_T_WATCH", "0.5"))
 T_CLOSE = float(os.environ.get("DREAM_CASES_T_CLOSE", "0.8"))
 T_VERIFY = float(os.environ.get("DREAM_CASES_T_VERIFY", "0.5"))
 FALLBACK_COS = float(os.environ.get("DREAM_CASES_FALLBACK_COS", "0.75"))
+# Фильтр повторов (§16, решение владельца 03.12): склейка без повышения цены при top_cos ≥ T_REPEAT —
+# пересказ открытого дела. shadow — только событие would_drop_repeat и счётчик; off — выключен.
+REPEAT_FILTER = os.environ.get("DREAM_REPEAT_FILTER", "shadow")
+T_REPEAT = float(os.environ.get("DREAM_REPEAT_T", "0.70"))
 # Ревизия фазы 3 05.11 (dream-v2.md §14, решение владельца A): нажато 0 из 30 карточек — одна за ночь,
 # только critical/high; дело, которое спарк вернул владельцу (`pending`), проходит при любой цене.
 CAP_CARDS = int(os.environ.get("DREAM_CASES_CAP_CARDS", "1"))
@@ -406,6 +410,10 @@ def process_night(led, date):
             led.vecs[c["id"]] = (led.vecs[c["id"]] * 0.7 + v * 0.3)
             led.vecs[c["id"]] /= np.linalg.norm(led.vecs[c["id"]])
             m["merge"] += 1
+            if REPEAT_FILTER != "off" and not sev_up and top_cos >= T_REPEAT:
+                led.emit({"date": date, "event": "would_drop_repeat", "case": c["id"], "insight": x["id"],
+                          "top_cos": round(top_cos, 3), "filter": REPEAT_FILTER})
+                m["would_drop_repeat"] += 1
             if sev_up:
                 routes.append((c["id"], c.get("actor") or actor, sev, "severity_up"))
             continue
